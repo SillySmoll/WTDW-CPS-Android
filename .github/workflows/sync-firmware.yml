@@ -1,0 +1,62 @@
+# SPDX-License-Identifier: MIT
+# Puts the latest WTDW DM-32 firmware release (SillySmoll/DM32-nxdn-p25_WTNDW) in the app: the full image and its
+# manifest, checked against the release's SHA256SUMS and installed by tools/set_firmware.py (which refuses an image with
+# the codec), then the WTDW branding is applied again and the change committed. The commit rebuilds the APK.
+# Runs every hour and by hand (Actions > Sync firmware > Run workflow).
+name: Sync firmware
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: sync-firmware
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Latest WTDW release
+        id: latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          TAG=$(gh api repos/SillySmoll/DM32-nxdn-p25_WTNDW/releases/latest --jq .tag_name)
+          VERSION="${TAG#v}"
+          CURRENT=$(jq -er '.releases[0].version' data/releases.json)
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if [ "$CURRENT" = "$VERSION" ]; then echo "new=false" >> "$GITHUB_OUTPUT"; else echo "new=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Install it
+        if: steps.latest.outputs.new == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.latest.outputs.tag }}
+          VERSION: ${{ steps.latest.outputs.version }}
+        run: |
+          set -eu
+          mkdir -p "$RUNNER_TEMP/fw"
+          cd "$RUNNER_TEMP/fw"
+          gh release download "$TAG" --repo SillySmoll/DM32-nxdn-p25_WTNDW \
+            --pattern "rfoundry-dm32-$VERSION.bin" --pattern "rfoundry-dm32-$VERSION.json" --pattern SHA256SUMS
+          sha256sum -c --ignore-missing SHA256SUMS
+          cd "$GITHUB_WORKSPACE"
+          python3 tools/set_firmware.py "$RUNNER_TEMP/fw/rfoundry-dm32-$VERSION.json"
+          python3 tools/wtdw_catalog.py
+          python3 tools/wtdw_brand.py
+          python3 tools/make_pwa.py --worker-only
+          git add -A firmware/dm32 data/releases.json sw.js
+          git add -u -- "*.html"
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "Firmware WTDW DM-32 $VERSION from DM32-nxdn-p25_WTNDW $TAG"
+          git push origin HEAD:main
+          # A push made with the workflow token starts no workflow: build the APK by hand
+          gh workflow run android.yml --ref main
