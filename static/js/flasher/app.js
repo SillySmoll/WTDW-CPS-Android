@@ -911,7 +911,10 @@ async function reset() {
 
 function startView() {
 	// one banner: both APIs missing (Safari, Firefox), or the one that is
-	const usb = S.sim || usbSupported(), serial = S.sim || serialSupported();
+	// WebUSB only for the radios that install over USB DFU: the DM-32 installs over the programming cable (serial),
+	// which the Android app provides without WebUSB (WTDW)
+	const usb = S.sim || usbSupported() || !S.data.radios.some((r) => r.flash.backend === "anyroad-dfu"),
+		serial = S.sim || serialSupported();
 	const support = !usb && !serial ? [notice(t("flash.support.none"), "bad")]
 		: [!usb && notice(t("flash.support.usb"), "bad"), !serial && notice(t("flash.support.serial"), "bad")].filter(Boolean);
 	if (support.length) support.push(notice(t("flash.kit.start"), "info"));
