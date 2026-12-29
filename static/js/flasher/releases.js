@@ -4,9 +4,10 @@ import { languages, validLanguageImage } from "./languages.js?v=033f32d810";
 
 const SYNCED_RELEASE_ROOT = "https://raw.githubusercontent.com/donttellmeimcute/dm32-web-cps-flasher/main/";
 
+// WTDW: this site's own catalog only. The upstream site's synced catalog lists its own (non-WTDW) firmware, and a newer
+// build there would win over the WTDW release (loadReleaseCatalog keeps the newest per radio)
 function catalogRoots(root) {
-	const local = ["localhost", "127.0.0.1", "[::1]"].includes(globalThis.location?.hostname);
-	return local ? [root] : [root, SYNCED_RELEASE_ROOT];
+	return [root];
 }
 
 async function readCatalog(root, name, fresh) {

@@ -396,7 +396,7 @@ const SYNCED_RELEASE_ROOT = "https://raw.githubusercontent.com/donttellmeimcute/
 
 async function loadReleaseCatalog(fresh = false) {
 	// The sync workflow updates the Git branch before a Pages deployment can serve the same firmware files.
-	const roots = [ROOT, SYNCED_RELEASE_ROOT];
+	const roots = [ROOT];	// WTDW: this site's own catalog only, never the upstream site's firmware
 	const catalogs = await Promise.allSettled(roots.map(async (releaseRoot) => {
 		const query = fresh ? `?check=${Date.now()}` : "";
 		const res = await fetch(`${releaseRoot}data/releases.json${query}`, {
