@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: MIT
+# The WTDW website: home, flasher and codeplug editor (Web CPS), the same pages the Android app carries, published on
+# GitHub Pages at https://sillysmoll.github.io/WTDW-CPS-Android/en/ on every push to main and after each firmware sync
+# (Settings > Pages > Source: GitHub Actions).
+name: Website
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}en/
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lay out the site
+        run: |
+          set -eu
+          mkdir "$RUNNER_TEMP/site"
+          # Everything but the Android app's sources and the repository's workflows
+          tar --exclude=./.git --exclude=./.github --exclude=./android -cf - . | tar -xf - -C "$RUNNER_TEMP/site"
+          touch "$RUNNER_TEMP/site/.nojekyll"
+          test -f "$RUNNER_TEMP/site/en/flash/index.html" && test -f "$RUNNER_TEMP/site/en/codeplug/index.html"
+          du -sh "$RUNNER_TEMP/site"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/site
+      - id: deploy
+        uses: actions/deploy-pages@v4

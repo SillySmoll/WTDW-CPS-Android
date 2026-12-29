@@ -3,7 +3,8 @@
 
 The codeplug editor and firmware flasher for the Baofeng DM-32UV running the
 [WTDW DM-32 firmware](https://github.com/SillySmoll/DM32-nxdn-p25_WTNDW), as an Android app that talks to the
-radio's programming cable through a USB OTG adapter. The same pages also run in Chrome or Edge on a computer.
+radio's programming cable through a USB OTG adapter. The same pages are the WTDW website,
+**https://sillysmoll.github.io/WTDW-CPS-Android/en/**, for Chrome or Edge on a computer or Chrome on Android.
 
 ## Install on Android
 
@@ -31,6 +32,7 @@ you select, as RadioFoundry does.
 - **Firmware:** Actions > *Sync firmware* checks the WTDW firmware repository every hour and installs a new release
   in the app.
 - **App:** every push to `main` builds the APK (Actions > *Android app*) and replaces it on the `app-latest` release.
+- **Website:** every push to `main` and every firmware sync publishes the site (Actions > *Website*).
 
 ## Build it yourself
 

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Puts the latest WTDW DM-32 firmware release (SillySmoll/DM32-nxdn-p25_WTNDW) in the app: the full image and its
 # manifest, checked against the release's SHA256SUMS and installed by tools/set_firmware.py (which refuses an image with
-# the codec), then the WTDW branding is applied again and the change committed. The commit rebuilds the APK.
+# the codec), then the WTDW branding is applied again and the change committed, and the APK and website rebuilt.
 # Runs every hour and by hand (Actions > Sync firmware > Run workflow).
 name: Sync firmware
 
@@ -58,5 +58,6 @@ jobs:
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
             commit -m "Firmware WTDW DM-32 $VERSION from DM32-nxdn-p25_WTNDW $TAG"
           git push origin HEAD:main
-          # A push made with the workflow token starts no workflow: build the APK by hand
+          # A push made with the workflow token starts no workflow: build the APK and the website by hand
           gh workflow run android.yml --ref main
+          gh workflow run pages.yml --ref main
