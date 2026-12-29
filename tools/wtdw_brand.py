@@ -30,6 +30,7 @@ def brand(t):
 	t = t.replace('https://github.com/donttellmeimcute/DM32-nxdn-p25', FW_REPO)
 	t = t.replace('https://github.com/donttellmeimcute/dm32-web-cps-flasher">Site source', APP_REPO + '">Site source')
 	t = t.replace('https://github.com/donttellmeimcute/dm32-web-cps-flasher">Código del sitio', APP_REPO + '">Código del sitio')
+	t = t.replace('https://donttellmeimcute.github.io/dm32-web-cps-flasher', 'https://sillysmoll.github.io/WTDW-CPS-Android')
 	t = t.replace('NXDN-P25-DM32', 'WTDW DM-32').replace('Open25-DM32', 'WTDW DM-32')
 	t = t.replace('Install NXDN-P25 firmware.', 'Install WTDW DM-32 firmware.')
 	t = t.replace('Instala el firmware NXDN-P25.', 'Instala el firmware WTDW DM-32.')
