@@ -16,6 +16,9 @@ export function localizedRelease(base, code, index, root) {
 	if (!base || !code || code === "original") return base;
 	if (!Object.hasOwn(languages, code)) return undefined;
 	const pack = index?.[base.sha256];
+	// WTDW: the WTDW builds carry English (and Spanish in the radio's menu) and have no language packs: English is
+	// the build itself
+	if (!pack && code === "en") return base;
 	const image = pack?.languages?.[code];
 	if (!validLanguageImage(image) || pack.board !== base.board || pack.variant !== (base.variant || "full") ||
 		pack.version !== base.version) return undefined;

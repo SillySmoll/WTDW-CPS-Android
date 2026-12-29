@@ -22,3 +22,6 @@ r.write_text(json.dumps(d, indent=1, ensure_ascii=False) + "\n", encoding="utf-8
 
 # No bench images (extended FM / TX): the upstream ones aren't WTDW builds and aren't carried
 (p.parent / "extended-radio.json").write_text("{}\n", encoding="utf-8")
+
+# No language packs: those were built for the upstream images; the WTDW build is English itself (languages.js)
+(p.parent / "firmware-languages.json").write_text("{}\n", encoding="utf-8")
