@@ -19,3 +19,6 @@ r = p.parent / "radios.json"
 d = json.loads(r.read_text(encoding="utf-8"))
 d["radios"] = [x for x in d["radios"] if x.get("id") == "dm32"]
 r.write_text(json.dumps(d, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+
+# No bench images (extended FM / TX): the upstream ones aren't WTDW builds and aren't carried
+(p.parent / "extended-radio.json").write_text("{}\n", encoding="utf-8")
